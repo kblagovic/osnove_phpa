@@ -1,0 +1,180 @@
+/* =====================================================
+   Osnovno - reset i tipografija
+   ===================================================== */
+
+* {
+    box-sizing: border-box;  /* padding ne povećava ukupnu širinu */
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+/* =====================================================
+   Header (gornji bar)
+   ===================================================== */
+
+.site-header {
+    background-color: #333;
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.site-header h1 a{
+    color: white;
+    text-decoration: none;
+    margin-left: 1rem;
+}
+
+.site-header nav a,
+.site-header nav span {
+    color: white;
+    text-decoration: none;
+    margin-left: 1rem;
+}
+
+.site-header nav a:hover {
+    text-decoration: underline;
+}
+
+/* =====================================================
+   Glavni sadržaj (sredina stranice)
+   ===================================================== */
+
+.content {
+    max-width: 1000px;
+    margin: 2rem auto;     /* "auto" centrira horizontalno */
+    padding: 2rem;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* =====================================================
+   Footer (dno)
+   ===================================================== */
+
+.site-footer {
+    text-align: center;
+    padding: 1rem;
+    color: #666;
+}
+
+/* =====================================================
+   Forme (trebat će za login/registraciju)
+   ===================================================== */
+
+form {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+form label {
+    display: block;
+    margin-top: 1rem;
+    font-weight: bold;
+}
+
+form input,
+form select,
+form textarea {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+}
+
+form button {
+    margin-top: 1rem;
+    padding: 0.5rem 1.5rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+form button:hover {
+    background-color: #0056b3;
+}
+
+/* =====================================================
+   Tablice (trebat će za admin pregled proizvoda)
+   ===================================================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+table th,
+table td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+table th {
+    background-color: #333;
+    color: white;
+}
+
+/* =====================================================
+   Poruke (za prikaz grešaka i uspjeha)
+   ===================================================== */
+
+.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.success {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+/* =====================================================
+   Akcijski gumbi u tablici (Uredi/Obriši)
+   ===================================================== */
+
+/* Inline forma (delete gumb u tablici) - ne želimo centriranje */
+.inline-form {
+    display: inline;
+    margin: 0;
+    max-width: none;
+}
+
+/* Gumb koji izgleda kao link */
+.btn-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: #007bff;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.btn-link.btn-danger {
+    color: #dc3545;  /* crvena za brisanje */
+}
+
+.btn-link:hover {
+    opacity: 0.8;
+}

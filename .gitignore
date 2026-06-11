@@ -1,0 +1,8 @@
+# IDE i OS smeće
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logovi
+*.log
