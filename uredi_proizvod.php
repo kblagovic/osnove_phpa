@@ -1,22 +1,19 @@
 <?php
-// =====================================================
-// uredi_proizvod.php — UPDATE postojećeg proizvoda
-// =====================================================
+//  UPDATE postojećeg proizvoda
 
 $required_role = 'admin';
 require __DIR__ . '/includes/autorizacija.php';
 require __DIR__ . '/config/db.php';
 
-// =====================================================
-// Provjera ID-a iz URL-a
-// =====================================================
-// $_GET['id'] dolazi iz URL-a (npr. uredi_proizvod.php?id=5).
-// (int) ga pretvara u broj - ako netko upiše "?id=abc", postaje 0.
-// Sve što stiže izvana tretiramo kao nepouzdano i sanitiramo.
+
+// provjera IDa iz URLa
+// $_GET['id'] dolazi iz URLa (npr. uredi_proizvod.php?id=4)
+// (int) ga pretvara u broj - ako netko upiše "?id=abc", postaje 0
+// sve što stiže izvana tretiramo kao nepouzdano
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if ($id <= 0) {
-    // Neispravan ili nedostajući ID - šalji ga natrag na skladište
+    // neispravan ili missing ID - šaljemo ga natrag na skladište
     header('Location: skladiste.php');
     exit;
 }
@@ -25,9 +22,7 @@ $errors = [];
 $uspjeh = false;
 $proizvod_data = null;
 
-// =====================================================
-// SLUČAJ A: forma je POSLANA (POST) - spremamo izmjene
-// =====================================================
+// A - ako je forma poslana (POST) - spremamo izmjene
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $proizvod = trim($_POST['proizvod'] ?? '');
@@ -35,8 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kolicina = trim($_POST['kolicina'] ?? '');
     $cijena   = trim($_POST['cijena'] ?? '');
 
-    // U formi prikazujemo upravo unesene vrijednosti 
-    // (ako bude greške, korisnik vidi što je tipkao)
+    // u formi prikazujemo upravo unesene vrijednosti 
+    // (ako bude greške, korisnik vidi što je utipkao)
     $proizvod_data = [
         'proizvod' => $proizvod,
         'opis'     => $opis,
@@ -44,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'cijena'   => $cijena
     ];
 
-    // Validacija (ista pravila kao kod dodavanja)
+    // validacija (ista pravila kao kod dodavanja)
     if ($proizvod === '') {
         $errors[] = 'Naziv proizvoda je obavezan.';
     } elseif (strlen($proizvod) > 100) {
@@ -64,8 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        // UPDATE - mijenjamo postojeći red.
-        // WHERE id = ? je KLJUČNO - bez WHERE bi UPDATE promijenio SVE redove!
+        // UPDATE - mijenjamo postojeći red
+        // WHERE id = ? je važan - bez WHERE bi UPDATE promijenio sve redove
         $stmt = $conn->prepare(
             "UPDATE proizvodi_sportoprema
              SET proizvod = ?, opis = ?, kolicina = ?, cijena = ?
@@ -87,9 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
     }
 }
-// =====================================================
-// SLUČAJ B: prvi put otvaramo formu (GET) - dohvati podatke iz baze
-// =====================================================
+// B - prvi put otvaramo formu (GET) - dohvati podatke iz baze
 else {
     $stmt = $conn->prepare("SELECT * FROM proizvodi_sportoprema WHERE id = ?");
     $stmt->bind_param("i", $id);
@@ -99,8 +92,7 @@ else {
     $stmt->close();
 
     if (!$proizvod_data) {
-        // ID iz URL-a ne odgovara nijednom proizvodu (npr. obrisan ili
-        // netko tipkao random broj). Šaljemo natrag.
+        // ID iz URLa ne odgovara nijednom proizvodu, šaljemo natrag.
         header('Location: skladiste.php');
         exit;
     }

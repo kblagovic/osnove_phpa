@@ -1,7 +1,3 @@
-/* =====================================================
-   Osnovno - reset i tipografija
-   ===================================================== */
-
 * {
     box-sizing: border-box;  /* padding ne povećava ukupnu širinu */
 }
@@ -14,9 +10,7 @@ body {
     color: #333;
 }
 
-/* =====================================================
-   Header (gornji bar)
-   ===================================================== */
+/* header */
 
 .site-header {
     background-color: #333;
@@ -44,9 +38,7 @@ body {
     text-decoration: underline;
 }
 
-/* =====================================================
-   Glavni sadržaj (sredina stranice)
-   ===================================================== */
+/* glavni sadržaj (sredina stranice) */
 
 .content {
     max-width: 1000px;
@@ -57,9 +49,7 @@ body {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-/* =====================================================
-   Footer (dno)
-   ===================================================== */
+/* footer */
 
 .site-footer {
     text-align: center;
@@ -67,9 +57,7 @@ body {
     color: #666;
 }
 
-/* =====================================================
-   Forme (trebat će za login/registraciju)
-   ===================================================== */
+/* forme (trebat će za login/registraciju)*/
 
 form {
     max-width: 400px;
@@ -108,9 +96,7 @@ form button:hover {
     background-color: #0056b3;
 }
 
-/* =====================================================
-   Tablice (trebat će za admin pregled proizvoda)
-   ===================================================== */
+/* tablice (trebat će za admin pregled proizvoda) */
 
 table {
     width: 100%;
@@ -130,10 +116,7 @@ table th {
     color: white;
 }
 
-/* =====================================================
-   Poruke (za prikaz grešaka i uspjeha)
-   ===================================================== */
-
+/* šoruke za prikaz grešaka i uspjeha */
 .error {
     background-color: #f8d7da;
     color: #721c24;
@@ -149,18 +132,15 @@ table th {
     border-radius: 4px;
     margin-bottom: 1rem;
 }
-/* =====================================================
-   Akcijski gumbi u tablici (Uredi/Obriši)
-   ===================================================== */
 
-/* Inline forma (delete gumb u tablici) - ne želimo centriranje */
+/* inline forma (delete button u tablici) - ne želimo centriranje */
 .inline-form {
     display: inline;
     margin: 0;
     max-width: none;
 }
 
-/* Gumb koji izgleda kao link */
+/* button koji izgleda kao link */
 .btn-link {
     background: none;
     border: none;

@@ -1,28 +1,23 @@
-<?php
-// =====================================================
 // prijava.php — login postojećeg korisnika
-// =====================================================
+<?php
 
-// BITNO: session_start() mora biti PRIJE ikakvog ispisa
-// (echo, HTML, čak razmaka prije <?php).
-// Ako se nešto ispiše prije, PHP ne može poslati session cookie
-// i dobiješ "headers already sent" grešku.
 session_start();
+// BITNO: session_start() mora biti PRIJE ikakvog ispisa//
+// ako se nešto ispiše prije, PHP ne može poslati session cookie//
 
 require __DIR__ . '/config/db.php';
 
 $errors = [];
-$k_ime_unos = '';  // pamtimo k_ime za vraćanje u formu nakon greške
+$k_ime_unos = '';  // pamtimo k_ime za vraćanje u formu nakon greške//
 
-// Ako je korisnik VEĆ prijavljen, nema smisla da gleda login formu.
-// Preusmjeri ga direktno na njegov dashboard.
+// ako je korisnik već prijavljen, nema smisla da gleda login formu. onda ga preusmjeri direktno na dashboard.//
 if (isset($_SESSION['user_id'])) {
     if ($_SESSION['uloga'] === 'admin') {
         header('Location: skladiste.php');
     } else {
         header('Location: popis_proizvoda.php');
     }
-    exit;  // exit zaustavlja izvršavanje skripte; bez njega bi se kod ispod nastavio
+    exit;  // exit zaustavlja izvršavanje skripte; bez njega bi se kod ispod nastavio//
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -35,36 +30,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        // Traži korisnika po k_ime - prepared statement (anti-SQL-injection)
+        // traži korisnika k_ime - prepared statement (anti-SQL injection)//
         $stmt = $conn->prepare(
             "SELECT id, k_ime, lozinka, uloga FROM korisnici_sportoprema WHERE k_ime = ?"
         );
         $stmt->bind_param("s", $k_ime);
         $stmt->execute();
         $result = $stmt->get_result();
-        $korisnik = $result->fetch_assoc();  // vraća asocijativni niz ili null
+        $korisnik = $result->fetch_assoc();  // vraća asocijativni niz ili null//
         $stmt->close();
 
-        // BITAN SIGURNOSNI TRENUTAK:
-        // Koristimo JEDNU generičku poruku za "korisnik ne postoji" i "kriva lozinka".
-        // Da ih razlikujemo, napadač bi pogađao korisnička imena - kad bi pogodio
-        // postojeće, dobio bi drugu poruku. To se zove username enumeration.
+        // koristimo generičku poruku za "korisnik ne postoji" i "kriva lozinka".//
+        // da ih razlikujemo, napadač bi pogađao korisnička imena - kad bi pogodio//
+        // postojeće, dobio bi drugu poruku. To se zove username enumeration.//
         if ($korisnik && password_verify($lozinka, $korisnik['lozinka'])) {
-            // Uspješna prijava!
+            // uspješna prijava
 
-            // session_regenerate_id mijenja ID sesije nakon prijave.
-            // Sprečava session fixation napad: napadač podmetne svoj
-            // session ID žrtvi (npr. linkom), žrtva se prijavi, a napadač
-            // tada koristi taj isti ID za pristup. Regeneracijom ID-a 
-            // nakon prijave to nije moguće.
             session_regenerate_id(true);
 
-            // U sesiju spremamo samo ono što trebamo - NIKAD lozinku (ni hash)!
+            // u session spremamo samo ono što trebamo, nikad lozinku ni hash//
             $_SESSION['user_id'] = $korisnik['id'];
             $_SESSION['k_ime']   = $korisnik['k_ime'];
             $_SESSION['uloga']   = $korisnik['uloga'];
 
-            // Preusmjeri ovisno o ulozi
+            // redirect ovisno o ulozi//
             if ($korisnik['uloga'] === 'admin') {
                 header('Location: skladiste.php');
             } else {

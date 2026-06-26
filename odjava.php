@@ -1,14 +1,12 @@
+// odjava.php — uništava session i vraća na početnu //
 <?php
-// =====================================================
-// odjava.php — uništava sesiju i vraća na početnu
-// =====================================================
 
 session_start();
 
-// Prazni session niz
+// prazni session niz //
 $_SESSION = [];
 
-// Uništi i sam session cookie iz browsera (higijena)
+// delete session cookies iz browsera//
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
     setcookie(session_name(), '', time() - 42000,
@@ -17,10 +15,10 @@ if (ini_get("session.use_cookies")) {
     );
 }
 
-// Stvarno uništi sesiju na serveru
+// stvarno uništi session na serveru//
 session_destroy();
 
-// Preusmjeri na početnu
+// preusmjeri na početnu//
 header('Location: index.php');
 exit;
 ?>

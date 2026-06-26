@@ -1,18 +1,12 @@
 <?php
-// =====================================================
-// header.php — zajednički vrh + dinamička navigacija
-// =====================================================
 
-// Pokreni sesiju da možemo provjeriti je li korisnik prijavljen.
-// Provjera prvo - ako je već pokrenuta (npr. iz prijava.php),
-// session_start() drugi put baca warning.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
 $page_title = $page_title ?? 'Sportska oprema';
 
-// Pomoćna varijabla - kraće je $je_prijavljen nego svaki put isset() provjera
+
 $je_prijavljen = isset($_SESSION['user_id']);
 ?>
 <!DOCTYPE html>

@@ -1,7 +1,5 @@
 <?php
-// =====================================================
 // skladiste.php — admin dashboard (READ + CREATE)
-// =====================================================
 
 $required_role = 'admin';
 require __DIR__ . '/includes/autorizacija.php';
@@ -10,12 +8,10 @@ require __DIR__ . '/config/db.php';
 $errors = [];
 $uspjeh = '';
 
-// Pamtimo unesene vrijednosti za slučaj greške
+// pamtimo unesene vrijednosti u slučaju greške
 $stari = ['proizvod' => '', 'opis' => '', 'kolicina' => '', 'cijena' => ''];
 
-// =====================================================
-// OBRADA POST-a (dodavanje novog proizvoda)
-// =====================================================
+// dodavanje novog proizvoda
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $proizvod = trim($_POST['proizvod'] ?? '');
@@ -33,8 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Naziv može imati najviše 100 znakova.';
     }
 
-    // ctype_digit provjerava da string sadrži SAMO cifre (0-9).
-    // Tako "12" prolazi, ali "12a" ili "-5" ili "1.5" ne.
+    // ctype_digit provjerava da string sadrži samo brojeve
+    // - tako "12" prolazi, ali "12a" ili "-5" ili "1.5" ne.
     if ($kolicina === '') {
         $errors[] = 'Količina je obavezna.';
     } elseif (!ctype_digit($kolicina)) {
@@ -48,14 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Cijena mora biti broj veći ili jednak 0.';
     }
 
-    // -------- UNOS U BAZU (samo ako nema grešaka) --------
+    // unos u bazu (samo ako nema grešaka)
     if (empty($errors)) {
         $stmt = $conn->prepare(
             "INSERT INTO proizvodi_sportoprema (proizvod, opis, kolicina, cijena)
              VALUES (?, ?, ?, ?)"
         );
 
-        // Pretvaranje u prave tipove prije slanja u bazu:
+        // pretvaranje u pravi type prije slanja u bazu:
         // bind_param tip "i" očekuje integer, "d" očekuje double/decimal.
         $kolicina_int = (int)$kolicina;
         $cijena_float = (float)$cijena;
@@ -65,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($stmt->execute()) {
             $uspjeh = 'Proizvod uspješno dodan.';
-            // Isprazni formu nakon uspjeha
+            // isprazni formu nakon successa
             $stari = ['proizvod' => '', 'opis' => '', 'kolicina' => '', 'cijena' => ''];
         } else {
             $errors[] = 'Greška pri spremanju.';
@@ -149,13 +145,13 @@ if (!empty($errors)) {
                     <td><?= (int)$row['kolicina'] ?></td>
                     <td><?= number_format((float)$row['cijena'], 2) ?> €</td>
                     <td>
-                        <!-- Edit: običan link s ID-em u query stringu -->
+                        <!-- edit: običan link s IDem u query stringu -->
                     <a href="uredi_proizvod.php?id=<?= (int)$row['id'] ?>">Uredi</a>
 
         |
 
         <!-- Delete: forma s POST-om + JS potvrda.
-             onsubmit="return confirm(...)" - ako korisnik klikne Cancel,
+             onsubmit="return confirm(...)" - ako korisnik klikne cancel,
              confirm vraća false, forma se ne šalje. -->
                     <form method="post" action="brisi_proizvod.php" class="inline-form"
                     onsubmit="return confirm('Sigurno obrisati ovaj proizvod?');">

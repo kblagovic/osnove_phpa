@@ -1,30 +1,23 @@
 <?php
-// =====================================================
-// register.php — registracija novog korisnika
-// =====================================================
 
-// require (ne include) jer bez baze registracija nema smisla -
-// ako baza fali, bolje da skripta odmah padne s jasnom greškom.
+// require (ne include) jer registracija nema smisla bez baze. Ako baza fali, bolje da skripta stane
 require __DIR__ . '/config/db.php';
 
-// Pripremamo varijable koje ćemo koristiti niže:
-$errors = [];          // niz u koji skupljamo poruke o greškama
-$uspjeh = false;       // postaje true ako registracija prođe
+// pripremamo varijable koje ćemo koristiti
+$errors = [];          // niz u koji skupljamo poruke o errorima
+$uspjeh = false;       // postaje true ako registracija uspije
 
-// Stare podatke pamtimo da ih vratimo u formu ako validacija padne
-// (da korisnik ne mora sve ponovno tipkati). Lozinku NE pamtimo.
+// stare podatke pamtimo da ih vratimo u formu ako validacija ne uspije, kako korisnik
+// ne bi morao sve ponovno tipkati. Lozinku ne pamtimo.
 $stari = ['ime' => '', 'prezime' => '', 'email' => '', 'k_ime' => ''];
 
-// $_SERVER['REQUEST_METHOD'] govori KAKO je stranica učitana:
+// $_SERVER['REQUEST_METHOD'] govori kako je stranica učitana:
 // 'GET' = obično otvaranje, 'POST' = forma je poslana.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // -------------------------------------------------
-    // 1. PREUZIMANJE PODATAKA IZ FORME
-    // -------------------------------------------------
     // $_POST je superglobalni niz sa svime što je forma poslala.
     // trim() miče razmake s rubova ("  ivan  " → "ivan").
-    // ?? '' = ako polje ne postoji, uzmi prazan string (sprečava warning).
+    // ?? '' = ako polje ne postoji, uzmi prazan string (zaustavlja warning).
     $ime            = trim($_POST['ime'] ?? '');
     $prezime        = trim($_POST['prezime'] ?? '');
     $email          = trim($_POST['email'] ?? '');
@@ -32,17 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $lozinka        = $_POST['lozinka'] ?? '';
     $lozinka_potvrda = $_POST['lozinka_potvrda'] ?? '';
 
-    // Zapamti unos (osim lozinke) za slučaj greške
+    // zapamti unos (osim lozinke) u slučaju greške
     $stari = ['ime' => $ime, 'prezime' => $prezime, 'email' => $email, 'k_ime' => $k_ime];
 
     // -------------------------------------------------
-    // 2. VALIDACIJA (server-side - NIKAD ne vjeruj klijentu!)
+    // 2. server-side validacjia
     // -------------------------------------------------
     if ($ime === '')     { $errors[] = 'Ime je obavezno.'; }
     if ($prezime === '') { $errors[] = 'Prezime je obavezno.'; }
 
-    // filter_var s FILTER_VALIDATE_EMAIL vraća false ako email nije
-    // ispravnog oblika (npr. "abc" ili "ivan@" nisu validni).
+    // filter_var s FILTER_VALIDATE_EMAIL vraća false ako email nije ispravnog oblika.
     if ($email === '') {
         $errors[] = 'Email je obavezan.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -65,24 +57,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Unesene lozinke se ne podudaraju.';
     }
 
-    // -------------------------------------------------
-    // 3. PROVJERA DUPLIKATA (samo ako dosad nema grešaka)
-    // -------------------------------------------------
+    // provjera duplikata
     if (empty($errors)) {
-        // PREPARED STATEMENT - srž zaštite od SQL injectiona.
-        // "?" su placeholderi, prave vrijednosti predajemo posebno.
+        // PREPARED STATEMENT - sprječava SQL injections.
+        // "?" su placeholderi, prave vrijednosti dajemo posebno.
         $stmt = $conn->prepare(
             "SELECT id FROM korisnici_sportoprema WHERE email = ? OR k_ime = ?"
         );
 
-        // bind_param vezuje vrijednosti za "?".
+        // bind_param veže vrijednosti za "?".
         // "ss" = dva stringa (s=string, i=integer, d=double/decimal).
         $stmt->bind_param("ss", $email, $k_ime);
 
         $stmt->execute();        // izvrši upit
         $stmt->store_result();   // spremi rezultat da možemo brojati redove
 
-        // Ako postoji barem 1 red, email ili k_ime su već zauzeti.
+        // ako postoji barem 1 red, email ili k_ime su već zauzeti.
         if ($stmt->num_rows > 0) {
             $errors[] = 'Korisnik s tim emailom ili korisničkim imenom već postoji.';
         }
@@ -90,15 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
     }
 
-    // -------------------------------------------------
-    // 4. UNOS U BAZU (ako i dalje nema grešaka)
-    // -------------------------------------------------
+    // UNOS U BAZU
     if (empty($errors)) {
-        // Hashiramo lozinku PRIJE spremanja.
+        // hashiramo lozinku prije spremanja.
         $hash = password_hash($lozinka, PASSWORD_DEFAULT);
 
-        // Uloga novog korisnika je UVIJEK 'user'.
-        // Admin se NE može registrirati kroz formu - to je sigurnosna odluka.
+        // uloga novog korisnika je "user"
+        // admin se ne može registrirati kroz formu
         $uloga = 'user';
 
         $stmt = $conn->prepare(
@@ -119,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Tek SAD ispisujemo HTML (header).
+// tek sad ispisujemo HTML (header).
 $page_title = 'Registracija - Sportska oprema';
 include __DIR__ . '/includes/header.php';
 ?>
@@ -127,13 +115,13 @@ include __DIR__ . '/includes/header.php';
 <h2>Registracija</h2>
 
 <?php
-// Poruka uspjeha
+// success
 if ($uspjeh) {
     echo '<div class="success">Uspješno ste registrirani! '
        . 'Sada se možete <a href="prijava.php">prijaviti</a>.</div>';
 }
 
-// Poruke o greškama (ako ih ima)
+// poruke o errorima (ako ih ima)
 if (!empty($errors)) {
     echo '<div class="error"><strong>Molimo ispravite:</strong><ul>';
     foreach ($errors as $err) {
@@ -143,11 +131,6 @@ if (!empty($errors)) {
 }
 ?>
 
-<!--
-    method="post" → podaci idu u tijelu zahtjeva (ne vide se u URL-u)
-    action="register.php" → forma se šalje natrag na samu sebe
-    Na value poljima koristimo htmlspecialchars da spriječimo XSS.
--->
 <form method="post" action="register.php">
     <label for="ime">Ime:</label>
     <input type="text" id="ime" name="ime"

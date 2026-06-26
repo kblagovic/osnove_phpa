@@ -1,13 +1,11 @@
 <?php
-// =====================================================
-// ispisproizvoda.php — user dashboard (samo READ)
-// =====================================================
+
 
 $required_role = 'user';
 require __DIR__ . '/includes/autorizacija.php';
 require __DIR__ . '/config/db.php';
 
-// Dohvati proizvode, ovaj put posloženo abecedno po nazivu
+// dohvati proizvode, ovaj put posloženo abecedno po nazivu//
 $result = $conn->query("SELECT * FROM proizvodi_sportoprema ORDER BY proizvod ASC");
 
 $page_title = 'Proizvodi';
